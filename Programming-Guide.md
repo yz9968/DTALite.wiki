@@ -73,8 +73,7 @@ iteration 0.
 The *m_outgoing_link_seq_no_vecto*r and *m_to_node_seq_no_vecto*r are defined to
 store outgoing link for each node and link.
 
-**  
-1\. Read Input Data**
+**1\. Read Input Data**
 
 Section 1.1\~1.5 introduces how to read basic traffic network(node/link) data,
 and you can find the detailed source code in function *void
@@ -218,8 +217,7 @@ total_demand_volume = 7000;
 
 g_origin_demand_array[0][0][0] = 7000;
 
-**  
-2.Allocate memory for optimization and assign computing tasks**
+**2.Allocate memory for optimization and assign computing tasks**
 
 To achieve parallel computing, we should prepare memory space for calculation
 tasks and assign each OD into corresponding workbench or thread. You can find
