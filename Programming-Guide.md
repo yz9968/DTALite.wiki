@@ -1,7 +1,7 @@
 DALite Implementation Details
 
--   **Flow Chart Overview:**
-
+-   **Flow Chart Overview:**  
+![flow_chart](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/flow_chart.png)  
 Figure 0.1: Flow chart overview
 
 We will illustrate the whole process of DTALite by a specific example
@@ -146,7 +146,9 @@ volume.
 We use the class *Clink* to store the link attributes. Here, we use an example
 link to illustrate the details. All link messages will be saved into a globe
 vector *g_link_vector.* Some attributes are based on BPR function and VDF(Volume
-delay function) to link a.
+delay function) to link a.  
+
+![formula1](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/formula1.png)  
 
 Table 1.5: *road_link.csv*
 
@@ -226,8 +228,8 @@ g_assign_computing_tasks_to_memory_blocks(Assignment& assignment).*
 
 Take 4 threads and 8 od pairs as an example, we divide all OD pairs into 4 parts
 and realize parallel computing in different workbenches(as shown in figure 2.1).
-But the *two corridor* example only has 1 OD, so we can only one thread.
-
+But the *two corridor* example only has 1 OD, so we can only one thread.  
+![Schematic_diagram_for_parallel_computing](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Schematic_diagram_for_parallel_computing.png)  
 Figure 2.1: Schematic diagram for parallel computing
 
 Here, we use the array *NetworkForSP\* PointerMatrx* to record the corresponding
@@ -235,8 +237,8 @@ position in different threads for each OD pair. The main purpose of establishing
 the workbench is to calculate the shortest path for each OD. You can refer
 *class NetworkForSP* for details.
 
-For this example:
-
+For this example:  
+![Parallel_computing_for_example](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Parallel_computing_for_example.png)  
 Figure 2.2: Parallel computing for example
 
 **Notes:**
@@ -260,8 +262,8 @@ can find the detailed source code in the corresponding function.
 
 -   **void update_link_travel_time_and_cost()**
 
-We use the BPR function to update travel time(TT):
-
+We use the BPR function to update travel time(TT):  
+![formula2](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/formula2.png)  
 Where,
 
 variables ta (variable avg_travel_time in code) represents generalized travel
@@ -319,8 +321,8 @@ sub-network, and do back-trace by the label.
 
     Build the network for each O-D pair using the adjacency list.
 
-For this example(sub-network for origin_zone_no=1):
-
+For this example(sub-network for origin_zone_no=1):  
+![Physical_network_for_example](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Physical_network_for_example.png)  
 Figure 3.1: Physical network for example
 
 -   **float optimal_label_correcting(int processor_id, Assignment\*
@@ -346,8 +348,8 @@ correcting method, we can easily find a one to shortest-path tree for each
 origin zone.
 
 Here are the shortest path tree and node predecessor table for origin_zone_no =
-1:
-
+1:  
+![Shortest_path_tree_for_example](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Shortest_path_tree_for_example.png)  
 Figure 3.2: Shortest path tree for example
 
 Table 3.1: Node predecessor for SPP tree
@@ -364,8 +366,8 @@ Table 3.1: Node predecessor for SPP tree
 
 For each node, find it's the shortest-path tree and backtrace the SPP tree from
 destination to origin and load flow count at the same time. Using the node-sum
-method to append a new path(like the hash-table method, as shown in figure 3.3).
-
+method to append a new path(like the hash-table method, as shown in figure 3.3).  
+![Node-sum_method](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Node-sum_method.png)  
 Figure 3.3: Node-sum method
 
 For this example:
@@ -373,8 +375,8 @@ For this example:
 **Iteration 0:**
 
 For origin zone = 1 and destination zone = 2, we can get a feasible
-column(1-3-2) by the node predecessor table.
-
+column(1-3-2) by the node predecessor table.  
+![Backtrace_for_shortest_path_tree](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Backtrace_for_shortest_path_tree.png)  
 Figure 3.4: Backtrace for shortest path tree
 
 At this point, we get the column pool in iteration 0:
@@ -424,8 +426,11 @@ flow counts between columns.
 
 | **Algorithm: Column Pool Optimization**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Input:** Generated Column Pool(after 2 column generation iterations)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **//Step 1: Calculate the gradient cost for each column cost.** Column 1 total cost(path_gradient_cost[1]) = 38.34 Column 2 total cost(path_gradient_cost[2]) = 21.76 least_gradient_cost = min{path_gradient_cost}= 21.76 **//Step 2: Calculate gradient cost difference for each column cost.** **for each non-shortest path column(only column 1 here):** path_gradient_cost_difference[1] = path_gradient_cost[1] - least_gradient_cost= 16.58  path_gradient_cost_relative_difference[1] = path_gradient_cost_difference / max(0.0001, least_gradient_cost) = 0.7619  **//Step 3: Update path flows**   step_size = 1.0 / (iteration_number + 2) \*od_volume =1/(0 + 2) \* 7000 = 3500  **//Step 3.1: Shift flow form non-shortest path to shortest path**  path_volume[1] = max(0, path_volume[1] - step_size \* path_gradient_cost_relative_difference) = max(0, 3500 – 3500 \* 0.7619) = 833.35  total_switched_out_path_volume = previous_path_volume[1]- path_volume[1] =  3500 – 833.35 = 2666.65 **end for** **//Step 3.2: Consider the least-cost path(column 2 here), receive all volume shifted from the non-shortest path.** path_volume[2] = path_volume[2] - total_switched_out_path_volume = 3500 + 2666.65 = 6166.65 **//Step 4: Based on newly calculated path flows, update volume, and travel time.**  |
+| **Input:** Generated Column Pool(after 2 column generation iterations)  
+![Generated_Column_Pool](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Generated_Column_Pool.png)  
+| **//Step 1: Calculate the gradient cost for each column cost.** Column 1 total cost(path_gradient_cost[1]) = 38.34 Column 2 total cost(path_gradient_cost[2]) = 21.76 least_gradient_cost = min{path_gradient_cost}= 21.76 **//Step 2: Calculate gradient cost difference for each column cost.** **for each non-shortest path column(only column 1 here):** path_gradient_cost_difference[1] = path_gradient_cost[1] - least_gradient_cost= 16.58  path_gradient_cost_relative_difference[1] = path_gradient_cost_difference / max(0.0001, least_gradient_cost) = 0.7619  **//Step 3: Update path flows**   step_size = 1.0 / (iteration_number + 2) \*od_volume =1/(0 + 2) \* 7000 = 3500  **//Step 3.1: Shift flow form non-shortest path to shortest path**  path_volume[1] = max(0, path_volume[1] - step_size \* path_gradient_cost_relative_difference) = max(0, 3500 – 3500 \* 0.7619) = 833.35  total_switched_out_path_volume = previous_path_volume[1]- path_volume[1] =  3500 – 833.35 = 2666.65 **end for** **//Step 3.2: Consider the least-cost path(column 2 here), receive all volume shifted from the non-shortest path.** path_volume[2] = path_volume[2] - total_switched_out_path_volume = 3500 + 2666.65 = 6166.65 **//Step 4: Based on newly calculated path flows, update volume, and travel time.**  
+![Generated_Column_Pool_update](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Generated_Column_Pool_update.png)
+|
 
 **5.Simulation**
 
@@ -444,8 +449,8 @@ exit queue.
 
 | **DTALite Simulation**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **//Step 1: Scan the different continuous paths in the column pool and generate a simulation agent for each column(In this example, an agent represents a vehicle).** We use the class *CAgent_Simu* to store simulation time and simulation route, etc., and each simulation agent will be stored in vector *g_agent_simu_vector.* **for each** simulation_interval: **//Step 2: Simulate traffic conditions at time t(as shown in figure 5.1).** Inherit the CumulativeDeparture and CumulativeArrival value from the previous simulation-interval period for each link.  //**Step 2.1: Active simulation agents that are going to depart from the origin node.**   **//Step 2.2: Push back the simulation agents into the corresponding entrance queue.**   **//Step 2.3: Pop the simulation agents from the entrance queue and push it back into the exit queue, and update the total travel time at the same time**.   **//Step 2.4: Check whether the agent has reached the destination node.** **//Step 3: Count the departure numbers and arrival numbers for each link at time t.** **//Step 4: Check link capacity and termination condition for each activated simulation agent.** t = t-\>next simulation_interval; **end for** |
-
+| **//Step 1: Scan the different continuous paths in the column pool and generate a simulation agent for each column(In this example, an agent represents a vehicle).** We use the class *CAgent_Simu* to store simulation time and simulation route, etc., and each simulation agent will be stored in vector *g_agent_simu_vector.* **for each** simulation_interval: **//Step 2: Simulate traffic conditions at time t(as shown in figure 5.1).** Inherit the CumulativeDeparture and CumulativeArrival value from the previous simulation-interval period for each link.  //**Step 2.1: Active simulation agents that are going to depart from the origin node.**   **//Step 2.2: Push back the simulation agents into the corresponding entrance queue.**   **//Step 2.3: Pop the simulation agents from the entrance queue and push it back into the exit queue, and update the total travel time at the same time**.   **//Step 2.4: Check whether the agent has reached the destination node.** **//Step 3: Count the departure numbers and arrival numbers for each link at time t.** **//Step 4: Check link capacity and termination condition for each activated simulation agent.** t = t-\>next simulation_interval; **end for** |  
+![Simulation_principle](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/Simulation_principle.png)  
 Figure 5.1: Simulation principle
 
 **6.Output Results**
@@ -459,7 +464,7 @@ Table 7.1: Calculation Process Overview
 
 | Iteration                | Network | Column Generation | Column Pool |
 |--------------------------|---------|-------------------|-------------|
-| 0                        |         |                   |             |
+| 0                        | ![table7-1-0-network](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/table7-1-0-network.png) |  ![table7-1-0-column-generation](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/table7-1-0-column-generation.png)  |  ![table7-1-0-column-pool](https://github.com/yz9968/DTALite/blob/main/wiki_media/programming_guide/table7-1-0-column-pool.png)  |
 | 1                        |         |                   |             |
 | 2                        |         |                   |             |
 | Column Pool Optimization |         |                   |             |
